@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ateliê — Gestão Artesanal</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #FF8FAB;
+    --rose-light: #FFD6E3;
+    --rose-bg: #FFF0F5;
+    --mint: #72C8A9;
+    --mint-light: #C8F0E3;
+    --mint-bg: #F0FBF7;
+    --lilac: #A78BCA;
+    --lilac-light: #E0D4F5;
+    --lilac-bg: #F5F0FC;
+    --bg: #FDF8FA;
+    --card: #FFFFFF;
+    --text: #3D2B4A;
+    --text-soft: #8A7A96;
+    --text-light: #BDB0C7;
+    --border: #EDE5F0;
+    --shadow: 0 4px 20px rgba(167,139,202,0.10);
+    --shadow-sm: 0 2px 10px rgba(167,139,202,0.08);
+    --shadow-card: 0 8px 32px rgba(167,139,202,0.13);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --radius-pill: 50px;
+    --nav-h: 76px;
+    --header-h: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; background: #E8DFF0; font-family: 'Nunito', sans-serif; }
+  
+  /* ── PHONE FRAME ── */
+  #phone-frame {
+    width: 390px; max-width: 100vw;
+    height: 844px; max-height: 100vh;
+    margin: auto; position: relative;
+    background: var(--bg);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(60,30,80,0.35);
+    border-radius: 48px;
+    display: flex; flex-direction: column;
+  }
+  @media(max-width:430px){ #phone-frame { border-radius: 0; height:100vh; width:100vw; } }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    height: 44px; background: var(--bg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0;
+    font-size: 12px; font-weight: 700; color: var(--text);
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+
+  /* ── SCREENS ── */
+  #app { flex: 1; overflow: hidden; position: relative; }
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    opacity: 0; pointer-events: none;
+    transform: translateY(16px);
+    transition: opacity .28s ease, transform .28s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: all; transform: translateY(0); }
+
+  /* ── HEADERS ── */
+  .screen-header {
+    height: var(--header-h); display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: var(--bg); flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .screen-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 600; color: var(--text);
+  }
+  .header-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--card); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm); font-size: 18px; color: var(--text);
+    transition: transform .15s;
+  }
+  .header-btn:active { transform: scale(.93); }
+
+  /* ── SCROLL CONTENT ── */
+  .scroll-content {
+    flex: 1; overflow-y: auto; padding: 16px 20px;
+    padding-bottom: calc(var(--nav-h) + 16px);
+  }
+  .scroll-content::-webkit-scrollbar { display: none; }
+
+  /* ── BOTTOM NAV ── */
+  #bottom-nav {
+    height: var(--nav-h); background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 0 8px 8px; flex-shrink: 0;
+    box-shadow: 0 -4px 20px rgba(167,139,202,0.10);
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    transition: all .2s; flex: 1; border: none; background: transparent;
+  }
+  .nav-item .nav-icon { font-size: 22px; transition: transform .2s; }
+  .nav-item .nav-label { font-size: 10px; font-weight: 600; color: var(--text-light); transition: color .2s; }
+  .nav-item.active .nav-label { color: var(--rose); }
+  .nav-item.active .nav-icon { transform: scale(1.15); }
+  .nav-item.active { background: var(--rose-bg); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow-card); margin-bottom: 14px;
+    border: 1px solid rgba(255,255,255,0.9);
+  }
+  .card-row { display: flex; justify-content: space-between; align-items: center; }
+  
+  /* ── STATS GRID ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius); padding: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: .5px; }
+  .stat-value { font-size: 26px; font-weight: 800; margin-top: 4px; }
+  .stat-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  /* ── TIMER ── */
+  .timer-card {
+    background: linear-gradient(135deg, #FF8FAB 0%, #C08BC7 50%, #72C8A9 100%);
+    border-radius: var(--radius); padding: 24px 20px;
+    box-shadow: 0 12px 40px rgba(255,143,171,0.35);
+    text-align: center; margin-bottom: 14px;
+  }
+  .timer-product-selector {
+    background: rgba(255,255,255,.25); border: none; border-radius: var(--radius-pill);
+    color: #fff; font-size: 13px; font-weight: 700; padding: 8px 16px;
+    margin-bottom: 16px; cursor: pointer; font-family: 'Nunito', sans-serif;
+    width: 100%; text-align: center;
+  }
+  .timer-display {
+    font-size: 52px; font-weight: 800; color: #fff;
+    letter-spacing: 2px; font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 10px rgba(0,0,0,.15);
+    margin-bottom: 20px;
+  }
+  .timer-btns { display: flex; gap: 12px; justify-content: center; }
+  .timer-btn {
+    width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+    font-size: 20px; display: flex; align-items: center; justify-content: center;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 15px rgba(0,0,0,.2);
+  }
+  .timer-btn:active { transform: scale(.92); }
+  .btn-play { background: #fff; color: var(--rose); width: 68px; height: 68px; font-size: 26px; }
+  .btn-pause { background: rgba(255,255,255,.3); color: #fff; }
+  .btn-stop { background: rgba(255,255,255,.3); color: #fff; }
+  .timer-status { font-size: 12px; color: rgba(255,255,255,.85); margin-top: 12px; font-weight: 600; }
+
+  /* ── FAB ── */
+  .fab {
+    position: absolute; bottom: calc(var(--nav-h) + 16px); right: 20px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--lilac));
+    border: none; cursor: pointer; font-size: 24px; color: #fff;
+    box-shadow: 0 6px 24px rgba(255,143,171,0.45);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .15s;
+    z-index: 50;
+  }
+  .fab:active { transform: scale(.92); }
+
+  /* ── INPUTS ── */
+  .input-group { margin-bottom: 12px; }
+  .input-label { font-size: 12px; font-weight: 700; color: var(--text-soft); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: .4px; }
+  .input-field {
+    width: 100%; height: 44px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--card);
+    padding: 0 14px; font-family: 'Nunito', sans-serif; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color .2s;
+  }
+  .input-field:focus { border-color: var(--lilac); }
+  textarea.input-field { height: 80px; padding: 12px 14px; resize: none; }
+  select.input-field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A7A96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    width: 100%; height: 48px; border-radius: var(--radius-pill); border: none;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--rose), var(--lilac)); color: #fff; box-shadow: 0 6px 20px rgba(255,143,171,0.35); }
+  .btn-secondary { background: var(--lilac-light); color: var(--lilac); }
+  .btn-mint { background: var(--mint-light); color: #3A9678; }
+  .btn-danger { background: #FFE0E0; color: #E05555; }
+  .btn-sm {
+    height: 34px; padding: 0 14px; border-radius: var(--radius-pill);
+    font-size: 12px; font-weight: 700; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: all .15s; width: auto;
+  }
+  .btn-sm:active { transform: scale(.95); }
+
+  /* ── TAGS / BADGES ── */
+  .badge {
+    padding: 4px 10px; border-radius: var(--radius-pill);
+    font-size: 11px; font-weight: 700; display: inline-block;
+  }
+  .badge-pending { background: #FFF3CD; color: #A0700A; }
+  .badge-production { background: var(--lilac-light); color: var(--lilac); }
+  .badge-ready { background: var(--mint-light); color: #2E8B6A; }
+  .badge-delivered { background: var(--border); color: var(--text-soft); }
+  .badge-late { background: #FFE0E0; color: #E05555; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border-radius: var(--radius-pill);
+    padding: 0 16px; height: 44px; border: 1.5px solid var(--border);
+    margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .search-bar input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-family: 'Nunito', sans-serif; font-size: 14px; color: var(--text);
+  }
+  .search-bar input::placeholder { color: var(--text-light); }
+
+  /* ── LIST ITEMS ── */
+  .list-item {
+    background: var(--card); border-radius: var(--radius-sm);
+    padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: transform .15s; border: 1px solid transparent;
+  }
+  .list-item:active { transform: scale(.99); }
+  .list-item.late { border-color: #FFAAAA; background: #FFF7F7; }
+  .item-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-sm); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .item-content { flex: 1; min-width: 0; }
+  .item-title { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-sub { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+  .item-right { text-align: right; flex-shrink: 0; }
+  .item-value { font-size: 15px; font-weight: 800; color: var(--text); }
+  .item-unit { font-size: 11px; color: var(--text-light); }
+
+  /* ── SECTION HEADERS ── */
+  .section-title { font-size: 13px; font-weight: 800; color: var(--text-soft); text-transform: uppercase; letter-spacing: .6px; margin: 16px 0 10px; }
+
+  /* ── MODALS / SHEETS ── */
+  .modal-overlay {
+    position: absolute; inset: 0; background: rgba(61,43,74,0.45);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 200; opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-sheet {
+    width: 100%; background: var(--bg); border-radius: 28px 28px 0 0;
+    padding: 20px; max-height: 88%; overflow-y: auto;
+    transform: translateY(40px);
+    transition: transform .3s cubic-bezier(.34,1.2,.64,1);
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-sheet::-webkit-scrollbar { display: none; }
+  .modal-handle {
+    width: 36px; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 auto 20px;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 18px;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: absolute; bottom: calc(var(--nav-h) + 14px); left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: #fff;
+    padding: 10px 20px; border-radius: var(--radius-pill);
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    opacity: 0; pointer-events: none; z-index: 9999;
+    transition: all .3s; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── PRODUCT GALLERY ── */
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .product-card {
+    background: var(--card); border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer;
+    transition: transform .15s;
+  }
+  .product-card:active { transform: scale(.97); }
+  .product-img {
+    width: 100%; height: 110px; background: var(--lilac-light);
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    position: relative;
+  }
+  .product-img img { width: 100%; height: 100%; object-fit: cover; }
+  .product-info { padding: 10px 12px 12px; }
+  .product-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .product-price { font-size: 15px; font-weight: 800; color: var(--rose); margin-top: 2px; }
+  .product-cost { font-size: 11px; color: var(--text-light); }
+
+  /* ── CLIENT CARD ── */
+  .client-card {
+    background: var(--card); border-radius: var(--radius-sm);
+    padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 12px; cursor: pointer;
+  }
+  .client-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose-light), var(--lilac-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: var(--lilac); flex-shrink: 0;
+  }
+
+  /* ── PRICE CHIPS ── */
+  .price-chips { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .price-chip {
+    background: var(--bg); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center;
+    border: 1.5px solid var(--border);
+  }
+  .price-chip-label { font-size: 10px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: .4px; }
+  .price-chip-value { font-size: 15px; font-weight: 800; color: var(--text); margin-top: 3px; }
+  .price-chip.ideal { border-color: var(--mint); background: var(--mint-bg); }
+  .price-chip.ideal .price-chip-value { color: var(--mint); }
+  .price-chip.premium { border-color: var(--lilac); background: var(--lilac-bg); }
+  .price-chip.premium .price-chip-value { color: var(--lilac); }
+
+  /* ── SETTINGS ── */
+  .setting-item {
+    background: var(--card); border-radius: var(--radius-sm); padding: 16px;
+    margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .setting-label { font-size: 14px; font-weight: 700; color: var(--text); }
+  .setting-sub { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text-soft);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; font-weight: 600; }
+
+  /* ── FILTER PILLS ── */
+  .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-pill {
+    flex-shrink: 0; padding: 6px 14px; border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border); background: var(--card); font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 700; color: var(--text-soft); cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-pill.active { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+  /* ── STOCK MOVEMENT ── */
+  .movement-row { display: flex; gap: 8px; margin-top: 10px; }
+  .movement-btn {
+    flex: 1; height: 38px; border-radius: var(--radius-sm); border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+    transition: all .15s;
+  }
+  .btn-in { background: var(--mint-light); color: #2E8B6A; }
+  .btn-out { background: #FFE0E0; color: #E05555; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* ── GRADIENT BANNER ── */
+  .gradient-banner {
+    background: linear-gradient(135deg, var(--rose-bg) 0%, var(--lilac-bg) 100%);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+    border: 1px solid var(--rose-light);
+  }
+  .banner-label { font-size: 12px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: .5px; }
+  .banner-value { font-size: 32px; font-weight: 800; color: var(--text); margin: 4px 0; }
+  .banner-sub { font-size: 13px; color: var(--text-soft); }
+
+  /* ── MATERIAL CHIPS ── */
+  .material-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .material-chip {
+    background: var(--lilac-light); color: var(--lilac); border-radius: var(--radius-pill);
+    padding: 4px 10px; font-size: 11px; font-weight: 700;
+  }
+  
+  /* ── WHATSAPP BTN ── */
+  .whatsapp-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: #25D366; color: #fff; border: none; border-radius: var(--radius-pill);
+    padding: 6px 14px; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: transform .15s;
+  }
+  .whatsapp-btn:active { transform: scale(.95); }
+
+  /* ── COLOR SWATCH ── */
+  .color-swatch {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.8); box-shadow: var(--shadow-sm);
+  }
+
+  /* ── DETAIL VIEW HEADER ── */
+  .detail-header {
+    padding: 20px; background: linear-gradient(135deg, var(--rose-bg), var(--lilac-bg));
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .detail-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px;
+  }
+  .detail-header p { font-size: 13px; color: var(--text-soft); }
+
+  /* ── FORM IN CARD ── */
+  .form-card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); margin-bottom: 12px; }
+  .form-card-title { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  .pulse { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .list-item, .card, .product-card { animation: fadeUp .3s ease both; }
+
+  /* ── INLINE DELETE ── */
+  .delete-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #FFE0E0; border: none; color: #E05555;
+    font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform .15s; flex-shrink: 0;
+  }
+  .delete-btn:active { transform: scale(.9); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--rose), var(--lilac)); transition: width .4s; }
+
+  /* ── TIME LOG ── */
+  .time-log { background: var(--lilac-bg); border-radius: var(--radius-sm); padding: 12px; margin-top: 8px; }
+  .time-log-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .time-log-row:last-child { border-bottom: none; }
+
+  /* ── SECTION TABS ── */
+  .tab-bar { display: flex; background: var(--border); border-radius: var(--radius-pill); padding: 3px; margin-bottom: 14px; }
+  .tab-btn {
+    flex: 1; height: 34px; border-radius: var(--radius-pill); border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: var(--text-soft);
+    background: transparent; transition: all .2s;
+  }
+  .tab-btn.active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
+
+  /* ── MATERIAL SELECT CHIP ── */
+  .mat-select-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border-radius: var(--radius-sm); padding: 10px;
+    border: 1.5px solid var(--border); cursor: pointer; margin-bottom: 8px;
+    transition: all .15s;
+  }
+  .mat-select-item.selected { border-color: var(--mint); background: var(--mint-bg); }
+  .mat-select-qty {
+    width: 70px; height: 32px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); padding: 0 8px;
+    font-family: 'Nunito', sans-serif; font-size: 13px; color: var(--text); outline: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="phone-frame">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span id="status-time">09:41</span>
+    <div class="status-icons">
+      <span>📶</span><span>🔋</span>
+    </div>
+  </div>
+
+  <!-- APP SCREENS -->
+  <div id="app">
+
+    <!-- ═══════════════════════════════════════
+         TELA 1 — DASHBOARD
+    ═══════════════════════════════════════ -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="screen-header">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px">Olá, artesã! 👋</div>
+          <h1 id="dash-month-label">Abril 2026</h1>
+        </div>
+        <button class="header-btn" onclick="openModal('modal-timer-product')">⚙️</button>
+      </div>
+      <div class="scroll-content">
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card" style="background:linear-gradient(135deg,#FFE0EB,#fff)">
+            <div class="stat-label">💰 Ganhos do Mês</div>
+            <div class="stat-value" style="color:var(--rose)" id="dash-earnings">R$ 0</div>
+            <div class="stat-sub" id="dash-earnings-sub">0 pedidos entregues</div>
+          </div>
+          <div class="stat-card" style="background:linear-gradient(135deg,#E8E0F7,#fff)">
+            <div class="stat-label">📦 Pedidos Ativos</div>
+            <div class="stat-value" style="color:var(--lilac)" id="dash-orders">0</div>
+            <div class="stat-sub" id="dash-orders-sub">0 com prazo próximo</div>
+          </div>
+        </div>
+
+        <!-- Timer Card -->
+        <div class="timer-card">
+          <button class="timer-product-selector" id="timer-product-btn" onclick="openModal('modal-timer-product')">
+            🎨 Selecionar peça para produzir…
+          </button>
+          <div class="timer-display" id="timer-display">00:00:00</div>
+          <div class="timer-btns">
+            <button class="timer-btn btn-pause" onclick="pauseTimer()" title="Pausar">⏸</button>
+            <button class="timer-btn btn-play pulse" id="btn-play" onclick="startTimer()" title="Iniciar">▶</button>
+            <button class="timer-btn btn-stop" onclick="stopTimer()" title="Parar">⏹</button>
+          </div>
+          <div class="timer-status" id="timer-status">Selecione uma peça para iniciar</div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="section-title">⚡ Pedidos Recentes</div>
+        <div id="dash-recent-orders">
+          <div class="empty-state" style="padding:20px">
+            <div class="empty-icon">📋</div>
+            <p>Nenhum pedido ainda</p>
+          </div>
+        </div>
+
+        <!-- Production History -->
+        <div class="section-title">🕐 Registros de Produção</div>
+        <div id="dash-production-log">
+          <div class="empty-state" style="padding:20px">
+            <div class="empty-icon">⏱️</div>
+            <p>Nenhum registro de produção</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TELA 2 — ESTOQUE
+    ═══════════════════════════════════════ -->
+    <div class="screen" id="screen-stock">
+      <div class="screen-header">
+        <h1>Estoque</h1>
+        <div style="display:flex;gap:8px">
+          <button class="header-btn" id="stock-total-btn" style="font-size:12px;width:auto;padding:0 12px;font-family:'Nunito',sans-serif;font-weight:700">
+            Valor Total
+          </button>
+        </div>
+      </div>
+      <div class="scroll-content">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Buscar material..." id="stock-search" oninput="renderStock()">
+        </div>
+        <div class="filter-bar" id="stock-filter-bar">
+          <button class="filter-pill active" onclick="filterStock(this,'all')">Todos</button>
+          <button class="filter-pill" onclick="filterStock(this,'linha')">Linha</button>
+          <button class="filter-pill" onclick="filterStock(this,'tecido')">Tecido</button>
+          <button class="filter-pill" onclick="filterStock(this,'miçanga')">Miçanga</button>
+          <button class="filter-pill" onclick="filterStock(this,'tintura')">Tintura</button>
+          <button class="filter-pill" onclick="filterStock(this,'outro')">Outro</button>
+        </div>
+        <div id="stock-list"></div>
+        <div style="height:10px"></div>
+      </div>
+      <button class="fab" onclick="openModal('modal-add-stock')">+</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TELA 3 — PEÇAS
+    ═══════════════════════════════════════ -->
+    <div class="screen" id="screen-pieces">
+      <div class="screen-header">
+        <h1>Peças</h1>
+        <button class="header-btn" onclick="openModal('modal-add-piece')">+</button>
+      </div>
+      <div class="scroll-content">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Buscar peça..." id="pieces-search" oninput="renderPieces()">
+        </div>
+        <div id="pieces-grid" class="product-grid"></div>
+        <div style="height:10px"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TELA 4 — PEDIDOS
+    ═══════════════════════════════════════ -->
+    <div class="screen" id="screen-orders">
+      <div class="screen-header">
+        <h1>Pedidos</h1>
+        <button class="header-btn" onclick="openModal('modal-add-order')">+</button>
+      </div>
+      <div class="scroll-content">
+        <div class="filter-bar">
+          <button class="filter-pill active" onclick="filterOrders(this,'all')">Todos</button>
+          <button class="filter-pill" onclick="filterOrders(this,'Pendente')">Pendentes</button>
+          <button class="filter-pill" onclick="filterOrders(this,'Em Produção')">Produção</button>
+          <button class="filter-pill" onclick="filterOrders(this,'Pronto')">Prontos</button>
+          <button class="filter-pill" onclick="filterOrders(this,'Entregue')">Entregues</button>
+        </div>
+        <div id="orders-list"></div>
+        <div style="height:10px"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TELA 5 — CLIENTES
+    ═══════════════════════════════════════ -->
+    <div class="screen" id="screen-clients">
+      <div class="screen-header">
+        <h1>Clientes</h1>
+        <button class="header-btn" onclick="openModal('modal-add-client')">+</button>
+      </div>
+      <div class="scroll-content">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Buscar cliente..." id="clients-search" oninput="renderClients()">
+        </div>
+        <div class="filter-bar" id="client-filter-bar">
+          <button class="filter-pill active" onclick="filterClients(this,'all')">Todos</button>
+          <button class="filter-pill" onclick="filterClients(this,'Instagram')">Instagram</button>
+          <button class="filter-pill" onclick="filterClients(this,'Indicação')">Indicação</button>
+          <button class="filter-pill" onclick="filterClients(this,'WhatsApp')">WhatsApp</button>
+          <button class="filter-pill" onclick="filterClients(this,'Feira')">Feira</button>
+        </div>
+        <div id="clients-list"></div>
+        <div style="height:10px"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         TELA 6 — CONFIGURAÇÕES
+    ═══════════════════════════════════════ -->
+    <div class="screen" id="screen-settings">
+      <div class="screen-header">
+        <h1>Configurações</h1>
+      </div>
+      <div class="scroll-content">
+        <div class="gradient-banner">
+          <div class="banner-label">🎨 Ateliê Artesanal</div>
+          <div class="banner-value" style="font-size:20px;font-family:'Playfair Display',serif">Gestão completa do seu negócio</div>
+          <div class="banner-sub">Versão 1.0 • Dados salvos localmente</div>
+        </div>
+
+        <div class="section-title">⚙️ Parâmetros de Precificação</div>
+        <div class="card">
+          <div class="input-group" style="margin-bottom:0">
+            <label class="input-label">💰 Valor da sua hora de trabalho (R$)</label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <input type="number" class="input-field" id="hourly-rate" placeholder="Ex: 25.00" step="0.01" min="0" style="flex:1">
+              <button class="btn btn-mint btn-sm" onclick="saveHourlyRate()" style="height:44px;padding:0 16px">Salvar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">💾 Backup de Dados</div>
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">📤 Exportar Dados</div>
+            <div class="setting-sub">Baixar backup em JSON</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="exportData()" style="height:38px;padding:0 16px">Exportar</button>
+        </div>
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">📥 Importar Dados</div>
+            <div class="setting-sub">Restaurar a partir de JSON</div>
+          </div>
+          <button class="btn btn-mint btn-sm" onclick="document.getElementById('import-file').click()" style="height:38px;padding:0 16px">Importar</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+
+        <div class="section-title">📊 Resumo Geral</div>
+        <div class="stats-grid" style="margin-bottom:14px">
+          <div class="stat-card">
+            <div class="stat-label">🧵 Materiais</div>
+            <div class="stat-value" id="cfg-stock-count" style="font-size:28px">0</div>
+            <div class="stat-sub">itens em estoque</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">🎁 Peças</div>
+            <div class="stat-value" id="cfg-pieces-count" style="font-size:28px">0</div>
+            <div class="stat-sub">peças cadastradas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">📋 Pedidos</div>
+            <div class="stat-value" id="cfg-orders-count" style="font-size:28px">0</div>
+            <div class="stat-sub">no total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">👥 Clientes</div>
+            <div class="stat-value" id="cfg-clients-count" style="font-size:28px">0</div>
+            <div class="stat-sub">cadastrados</div>
+          </div>
+        </div>
+
+        <div class="section-title">🗑️ Dados</div>
+        <div class="setting-item">
+          <div>
+            <div class="setting-label">⚠️ Limpar Todos os Dados</div>
+            <div class="setting-sub">Apaga tudo permanentemente</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()" style="height:38px;padding:0 16px">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottom-nav">
+    <button class="nav-item active" onclick="navigate('dashboard')" data-screen="dashboard">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Início</span>
+    </button>
+    <button class="nav-item" onclick="navigate('stock')" data-screen="stock">
+      <span class="nav-icon">🧵</span>
+      <span class="nav-label">Estoque</span>
+    </button>
+    <button class="nav-item" onclick="navigate('pieces')" data-screen="pieces">
+      <span class="nav-icon">🎨</span>
+      <span class="nav-label">Peças</span>
+    </button>
+    <button class="nav-item" onclick="navigate('orders')" data-screen="orders">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">Pedidos</span>
+    </button>
+    <button class="nav-item" onclick="navigate('clients')" data-screen="clients">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">Clientes</span>
+    </button>
+    <button class="nav-item" onclick="navigate('settings')" data-screen="settings">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Config</span>
+    </button>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAIS
+  ════════════════════════════════════════════════ -->
+
+  <!-- MODAL: TIMER PRODUCT SELECTOR -->
+  <div class="modal-overlay" id="modal-timer-product">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">⏱️ Selecionar Peça para Produzir</div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTimerTab(this,'existing')">Peça existente</button>
+        <button class="tab-btn" onclick="switchTimerTab(this,'new')">Nova peça</button>
+      </div>
+      <div id="timer-existing-tab">
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Selecione a peça que você vai produzir agora:</p>
+        <div id="timer-piece-list"></div>
+        <div style="height:10px"></div>
+      </div>
+      <div id="timer-new-tab" style="display:none">
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px">Crie a peça rapidamente e já inicie a produção:</p>
+        <div class="input-group">
+          <label class="input-label">Nome da Peça *</label>
+          <input type="text" class="input-field" id="timer-new-name" placeholder="Ex: Colar de contas rosa">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Emoji / Ícone</label>
+          <input type="text" class="input-field" id="timer-new-icon" placeholder="🎀" maxlength="2">
+        </div>
+        <button class="btn btn-primary" onclick="createAndStartTimer()">🚀 Criar e Iniciar Produção</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD STOCK ITEM -->
+  <div class="modal-overlay" id="modal-add-stock">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="add-stock-title">➕ Novo Material</div>
+      <div class="form-card">
+        <input type="hidden" id="stock-edit-id">
+        <div class="input-group">
+          <label class="input-label">Nome do Material *</label>
+          <input type="text" class="input-field" id="stock-name" placeholder="Ex: Fio de nylon 0.3mm">
+        </div>
+        <div class="row-2">
+          <div class="input-group">
+            <label class="input-label">Marca</label>
+            <input type="text" class="input-field" id="stock-brand" placeholder="Ex: Nylobond">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Categoria</label>
+            <select class="input-field" id="stock-category">
+              <option>linha</option>
+              <option>tecido</option>
+              <option>miçanga</option>
+              <option>tintura</option>
+              <option>outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="input-group">
+            <label class="input-label">Unidade</label>
+            <select class="input-field" id="stock-unit">
+              <option>g</option>
+              <option>kg</option>
+              <option>unidade</option>
+              <option>m</option>
+              <option>cm</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Quantidade</label>
+            <input type="number" class="input-field" id="stock-qty" placeholder="0" min="0" step="0.01">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Cor</label>
+            <input type="color" class="input-field" id="stock-color" value="#A78BCA" style="padding:4px">
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="input-group">
+            <label class="input-label">Valor Total Pago (R$)</label>
+            <input type="number" class="input-field" id="stock-price" placeholder="0.00" step="0.01" min="0" oninput="calcStockPerUnit()">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Peso Total (g)</label>
+            <input type="number" class="input-field" id="stock-weight" placeholder="0" step="0.1" min="0" oninput="calcStockPerUnit()">
+          </div>
+        </div>
+        <div class="card" style="background:var(--mint-bg);border:1px solid var(--mint-light);margin-top:4px;margin-bottom:0">
+          <div class="stat-label">💡 Custo por grama</div>
+          <div style="font-size:20px;font-weight:800;color:var(--mint)" id="stock-per-gram">R$ —</div>
+          <div style="font-size:11px;color:var(--text-soft)" id="stock-per-unit-label">baseado no peso total informado</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveStockItem()">💾 Salvar Material</button>
+    </div>
+  </div>
+
+  <!-- MODAL: STOCK DETAIL / MOVEMENT -->
+  <div class="modal-overlay" id="modal-stock-detail">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div id="stock-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD PIECE -->
+  <div class="modal-overlay" id="modal-add-piece">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="add-piece-title">🎨 Nova Peça</div>
+      <input type="hidden" id="piece-edit-id">
+      <div class="form-card">
+        <div class="input-group">
+          <label class="input-label">Nome da Peça *</label>
+          <input type="text" class="input-field" id="piece-name" placeholder="Ex: Colar de contas azul">
+        </div>
+        <div class="row-2">
+          <div class="input-group">
+            <label class="input-label">Emoji / Ícone</label>
+            <input type="text" class="input-field" id="piece-icon" placeholder="💍" maxlength="2">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Margem de Lucro (%)</label>
+            <input type="number" class="input-field" id="piece-margin" placeholder="80" min="0" max="500" oninput="calcPiecePrices()">
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Foto da Peça</label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('piece-photo-input').click()" style="height:44px;padding:0 16px;flex:1">📷 Adicionar Foto</button>
+            <div id="piece-photo-preview" style="width:44px;height:44px;border-radius:var(--radius-sm);background:var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden">🖼️</div>
+          </div>
+          <input type="file" id="piece-photo-input" accept="image/*" style="display:none" onchange="previewPiecePhoto(event)">
+          <input type="hidden" id="piece-photo-data">
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-title">🧵 Materiais Utilizados</div>
+        <p style="font-size:12px;color:var(--text-soft);margin-bottom:10px">Selecione os materiais e informe a quantidade usada por peça:</p>
+        <div id="piece-materials-list"></div>
+      </div>
+
+      <div class="form-card" style="background:var(--rose-bg)">
+        <div class="form-card-title">💰 Precificação Automática</div>
+        <div class="row-2">
+          <div>
+            <div class="input-label">Custo Materiais</div>
+            <div style="font-size:16px;font-weight:800;color:var(--text)" id="piece-cost-mat">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="input-label">Custo Tempo</div>
+            <div style="font-size:16px;font-weight:800;color:var(--text)" id="piece-cost-time">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="price-chips">
+          <div class="price-chip">
+            <div class="price-chip-label">Mínimo</div>
+            <div class="price-chip-value" id="price-min">R$ 0</div>
+          </div>
+          <div class="price-chip ideal">
+            <div class="price-chip-label">✨ Ideal</div>
+            <div class="price-chip-value" id="price-ideal">R$ 0</div>
+          </div>
+          <div class="price-chip premium">
+            <div class="price-chip-label">⭐ Premium</div>
+            <div class="price-chip-value" id="price-premium">R$ 0</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="savePiece()">💾 Salvar Peça</button>
+      <div style="height:10px"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PIECE DETAIL -->
+  <div class="modal-overlay" id="modal-piece-detail">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div id="piece-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD ORDER -->
+  <div class="modal-overlay" id="modal-add-order">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="add-order-title">📦 Novo Pedido</div>
+      <input type="hidden" id="order-edit-id">
+      <div class="form-card">
+        <div class="input-group">
+          <label class="input-label">Cliente *</label>
+          <select class="input-field" id="order-client">
+            <option value="">Selecione o cliente…</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Peça / Produto *</label>
+          <select class="input-field" id="order-piece" onchange="fillOrderPrice()">
+            <option value="">Selecione a peça…</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="input-group">
+            <label class="input-label">Valor (R$)</label>
+            <input type="number" class="input-field" id="order-price" placeholder="0.00" step="0.01">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Prazo de Entrega</label>
+            <input type="date" class="input-field" id="order-deadline">
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Status</label>
+          <select class="input-field" id="order-status">
+            <option>Pendente</option>
+            <option>Em Produção</option>
+            <option>Pronto</option>
+            <option>Entregue</option>
+          </select>
+        </div>
+        <div class="input-group" style="margin-bottom:0">
+          <label class="input-label">Observações</label>
+          <textarea class="input-field" id="order-notes" placeholder="Detalhes especiais, preferências do cliente..."></textarea>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveOrder()">💾 Salvar Pedido</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ORDER DETAIL -->
+  <div class="modal-overlay" id="modal-order-detail">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div id="order-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CLIENT -->
+  <div class="modal-overlay" id="modal-add-client">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="add-client-title">👤 Novo Cliente</div>
+      <input type="hidden" id="client-edit-id">
+      <div class="form-card">
+        <div class="input-group">
+          <label class="input-label">Nome Completo *</label>
+          <input type="text" class="input-field" id="client-name" placeholder="Ex: Ana Souza">
+        </div>
+        <div class="input-group">
+          <label class="input-label">WhatsApp (com DDD)</label>
+          <input type="tel" class="input-field" id="client-phone" placeholder="11 99999-0000">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Como chegou até você?</label>
+          <select class="input-field" id="client-origin">
+            <option>Instagram</option>
+            <option>Indicação</option>
+            <option>WhatsApp</option>
+            <option>Feira</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="input-group" style="margin-bottom:0">
+          <label class="input-label">Observações</label>
+          <textarea class="input-field" id="client-notes" placeholder="Preferências, histórico..."></textarea>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveClient()">💾 Salvar Cliente</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CLIENT DETAIL -->
+  <div class="modal-overlay" id="modal-client-detail">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div id="client-detail-content"></div>
+    </div>
+  </div>
+
+</div><!-- /phone-frame -->
+
+<script>
+// ═══════════════════════════════════════
+// STATE & STORAGE
+// ═══════════════════════════════════════
+let state = {
+  hourlyRate: 25,
+  stock: [],
+  pieces: [],
+  orders: [],
+  clients: [],
+  productionLogs: [],
+  stockFilter: 'all',
+  orderFilter: 'all',
+  clientFilter: 'all',
+};
+
+function saveState() {
+  localStorage.setItem('atelie_state', JSON.stringify(state));
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('atelie_state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.querySelector(`[data-screen="${screen}"]`).classList.add('active');
+  if (screen === 'dashboard') renderDashboard();
+  if (screen === 'stock') renderStock();
+  if (screen === 'pieces') renderPieces();
+  if (screen === 'orders') renderOrders();
+  if (screen === 'clients') renderClients();
+  if (screen === 'settings') renderSettings();
+}
+
+// ═══════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════
+function openModal(id) {
+  if (id === 'modal-add-order') { populateOrderSelects(); }
+  if (id === 'modal-timer-product') { populateTimerPieces(); }
+  if (id === 'modal-add-piece') { populatePieceMaterials(); calcPiecePrices(); }
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ═══════════════════════════════════════
+// STATUS BAR CLOCK
+// ═══════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('status-time').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+setInterval(updateClock, 10000); updateClock();
+
+// ═══════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+let timerPaused = false;
+let currentPieceId = null;
+let timerStartTime = null;
+
+function formatTime(s) {
+  const h = Math.floor(s/3600).toString().padStart(2,'0');
+  const m = Math.floor((s%3600)/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+
+function startTimer() {
+  if (!currentPieceId) { toast('⚠️ Selecione uma peça primeiro!'); openModal('modal-timer-product'); return; }
+  if (timerRunning) return;
+  timerRunning = true; timerPaused = false;
+  timerStartTime = Date.now() - timerSeconds * 1000;
+  const btn = document.getElementById('btn-play');
+  btn.classList.remove('pulse');
+  document.getElementById('timer-status').textContent = '🟢 Produzindo…';
+  timerInterval = setInterval(() => {
+    timerSeconds = Math.floor((Date.now() - timerStartTime) / 1000);
+    document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+  }, 500);
+}
+
+function pauseTimer() {
+  if (!timerRunning) return;
+  timerRunning = false; timerPaused = true;
+  clearInterval(timerInterval);
+  document.getElementById('timer-status').textContent = '⏸ Pausado';
+  document.getElementById('btn-play').classList.add('pulse');
+}
+
+function stopTimer() {
+  if (!timerRunning && !timerPaused) return;
+  clearInterval(timerInterval);
+  timerRunning = false; timerPaused = false;
+  if (timerSeconds > 0 && currentPieceId) {
+    const piece = state.pieces.find(p => p.id === currentPieceId);
+    const log = {
+      id: uid(),
+      pieceId: currentPieceId,
+      pieceName: piece ? piece.name : 'Peça',
+      pieceIcon: piece ? piece.icon : '🎨',
+      seconds: timerSeconds,
+      date: new Date().toISOString(),
+      cost: (timerSeconds / 3600) * state.hourlyRate
+    };
+    state.productionLogs.unshift(log);
+    // Update piece total time
+    if (piece) {
+      piece.totalSeconds = (piece.totalSeconds || 0) + timerSeconds;
+    }
+    saveState();
+    toast(`✅ ${formatTime(timerSeconds)} registrado para ${log.pieceName}`);
+  }
+  timerSeconds = 0;
+  document.getElementById('timer-display').textContent = '00:00:00';
+  document.getElementById('timer-status').textContent = 'Selecione uma peça para iniciar';
+  document.getElementById('btn-play').classList.add('pulse');
+  renderDashboard();
+}
+
+function selectTimerPiece(pieceId) {
+  currentPieceId = pieceId;
+  const piece = state.pieces.find(p => p.id === pieceId);
+  if (piece) {
+    document.getElementById('timer-product-btn').textContent = `${piece.icon||'🎨'} ${piece.name}`;
+    document.getElementById('timer-status').textContent = `Pronto para iniciar: ${piece.name}`;
+  }
+  closeModal('modal-timer-product');
+}
+
+function switchTimerTab(btn, tab) {
+  document.querySelectorAll('#modal-timer-product .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('timer-existing-tab').style.display = tab === 'existing' ? '' : 'none';
+  document.getElementById('timer-new-tab').style.display = tab === 'new' ? '' : 'none';
+}
+
+function populateTimerPieces() {
+  const list = document.getElementById('timer-piece-list');
+  if (!state.pieces.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🎨</div><p>Nenhuma peça cadastrada ainda.<br>Crie uma na aba "Nova peça".</p></div>';
+    return;
+  }
+  list.innerHTML = state.pieces.map(p => `
+    <div class="list-item" onclick="selectTimerPiece('${p.id}')">
+      <div class="item-icon" style="background:var(--rose-bg);font-size:24px">${p.icon||'🎨'}</div>
+      <div class="item-content">
+        <div class="item-title">${p.name}</div>
+        <div class="item-sub">Tempo total: ${formatTime(p.totalSeconds||0)}</div>
+      </div>
+      <span style="font-size:22px">▶</span>
+    </div>`).join('');
+}
+
+function createAndStartTimer() {
+  const name = document.getElementById('timer-new-name').value.trim();
+  if (!name) { toast('⚠️ Informe o nome da peça'); return; }
+  const icon = document.getElementById('timer-new-icon').value.trim() || '🎨';
+  const piece = { id: uid(), name, icon, materials: [], totalSeconds: 0, margin: 80, createdAt: new Date().toISOString() };
+  state.pieces.push(piece);
+  saveState();
+  closeModal('modal-timer-product');
+  document.getElementById('timer-new-name').value = '';
+  document.getElementById('timer-new-icon').value = '';
+  selectTimerPiece(piece.id);
+  startTimer();
+  toast(`🚀 Produção de "${name}" iniciada!`);
+}
+
+// ═══════════════════════════════════════
+// STOCK
+// ═══════════════════════════════════════
+function calcStockPerUnit() {
+  const price = parseFloat(document.getElementById('stock-price').value) || 0;
+  const weight = parseFloat(document.getElementById('stock-weight').value) || 0;
+  if (price > 0 && weight > 0) {
+    const perGram = price / weight;
+    document.getElementById('stock-per-gram').textContent = `R$ ${perGram.toFixed(4)}`;
+    document.getElementById('stock-per-unit-label').textContent = `R$ ${price.toFixed(2)} ÷ ${weight}g`;
+  } else {
+    document.getElementById('stock-per-gram').textContent = 'R$ —';
+  }
+}
+
+function saveStockItem() {
+  const name = document.getElementById('stock-name').value.trim();
+  if (!name) { toast('⚠️ Informe o nome do material'); return; }
+  const price = parseFloat(document.getElementById('stock-price').value) || 0;
+  const weight = parseFloat(document.getElementById('stock-weight').value) || 0;
+  const editId = document.getElementById('stock-edit-id').value;
+
+  const item = {
+    id: editId || uid(),
+    name,
+    brand: document.getElementById('stock-brand').value,
+    category: document.getElementById('stock-category').value,
+    unit: document.getElementById('stock-unit').value,
+    qty: parseFloat(document.getElementById('stock-qty').value) || 0,
+    color: document.getElementById('stock-color').value,
+    price,
+    weightG: weight,
+    pricePerGram: weight > 0 ? price / weight : 0,
+    movements: editId ? (state.stock.find(s => s.id === editId)?.movements || []) : [],
+  };
+
+  if (editId) {
+    const idx = state.stock.findIndex(s => s.id === editId);
+    if (idx !== -1) state.stock[idx] = item;
+    toast('✅ Material atualizado!');
+  } else {
+    state.stock.push(item);
+    toast('✅ Material adicionado!');
+  }
+  saveState();
+  clearStockForm();
+  closeModal('modal-add-stock');
+  renderStock();
+}
+
+function clearStockForm() {
+  ['stock-edit-id','stock-name','stock-brand','stock-qty','stock-price','stock-weight'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('stock-category').value = 'linha';
+  document.getElementById('stock-unit').value = 'g';
+  document.getElementById('stock-color').value = '#A78BCA';
+  document.getElementById('stock-per-gram').textContent = 'R$ —';
+  document.getElementById('add-stock-title').textContent = '➕ Novo Material';
+}
+
+function editStock(id) {
+  const item = state.stock.find(s => s.id === id);
+  if (!item) return;
+  document.getElementById('stock-edit-id').value = id;
+  document.getElementById('stock-name').value = item.name;
+  document.getElementById('stock-brand').value = item.brand || '';
+  document.getElementById('stock-category').value = item.category || 'outro';
+  document.getElementById('stock-unit').value = item.unit || 'g';
+  document.getElementById('stock-qty').value = item.qty;
+  document.getElementById('stock-color').value = item.color || '#A78BCA';
+  document.getElementById('stock-price').value = item.price || '';
+  document.getElementById('stock-weight').value = item.weightG || '';
+  document.getElementById('add-stock-title').textContent = '✏️ Editar Material';
+  calcStockPerUnit();
+  closeModal('modal-stock-detail');
+  openModal('modal-add-stock');
+}
+
+function deleteStock(id) {
+  if (!confirm('Remover este material?')) return;
+  state.stock = state.stock.filter(s => s.id !== id);
+  saveState();
+  closeModal('modal-stock-detail');
+  renderStock();
+  toast('🗑️ Material removido');
+}
+
+function stockMovement(id, type) {
+  const qty = parseFloat(prompt(`Quantidade para ${type === 'in' ? 'ENTRADA' : 'SAÍDA'}:`));
+  if (!qty || qty <= 0) return;
+  const item = state.stock.find(s => s.id === id);
+  if (!item) return;
+  if (type === 'out' && qty > item.qty) { toast('⚠️ Quantidade insuficiente em estoque!'); return; }
+  item.qty = type === 'in' ? item.qty + qty : item.qty - qty;
+  item.movements = item.movements || [];
+  item.movements.unshift({ type, qty, date: new Date().toISOString() });
+  saveState();
+  toast(type === 'in' ? `✅ +${qty} adicionado ao estoque` : `📤 -${qty} retirado do estoque`);
+  renderStock();
+  closeModal('modal-stock-detail');
+}
+
+function filterStock(el, cat) {
+  state.stockFilter = cat;
+  document.querySelectorAll('#stock-filter-bar .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderStock();
+}
+
+function renderStock() {
+  const search = (document.getElementById('stock-search')?.value || '').toLowerCase();
+  let items = state.stock.filter(s => {
+    const matchSearch = !search || s.name.toLowerCase().includes(search) || (s.brand||'').toLowerCase().includes(search);
+    const matchCat = state.stockFilter === 'all' || s.category === state.stockFilter;
+    return matchSearch && matchCat;
+  });
+
+  // Total value
+  const total = state.stock.reduce((a, s) => a + (s.price || 0), 0);
+  document.getElementById('stock-total-btn').textContent = `R$ ${total.toFixed(2)}`;
+
+  const container = document.getElementById('stock-list');
+  if (!items.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🧵</div><p>Nenhum material encontrado</p></div>';
+    return;
+  }
+  container.innerHTML = items.map((s,i) => `
+    <div class="list-item" style="animation-delay:${i*0.04}s" onclick="openStockDetail('${s.id}')">
+      <div class="color-swatch" style="background:${s.color||'#ccc'};width:36px;height:36px;border-radius:var(--radius-sm)"></div>
+      <div class="item-content">
+        <div class="item-title">${s.name}</div>
+        <div class="item-sub">${s.brand ? s.brand + ' · ' : ''}${s.category} · ${s.unit}</div>
+        ${s.pricePerGram > 0 ? `<div style="font-size:10px;color:var(--mint);font-weight:700;margin-top:2px">R$ ${s.pricePerGram.toFixed(4)}/g</div>` : ''}
+      </div>
+      <div class="item-right">
+        <div class="item-value">${s.qty}</div>
+        <div class="item-unit">${s.unit}</div>
+      </div>
+    </div>`).join('');
+}
+
+function openStockDetail(id) {
+  const item = state.stock.find(s => s.id === id);
+  if (!item) return;
+  const moves = (item.movements || []).slice(0, 5);
+  document.getElementById('stock-detail-content').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+      <div style="width:52px;height:52px;border-radius:var(--radius-sm);background:${item.color||'#ccc'};flex-shrink:0"></div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--text)">${item.name}</div>
+        <div style="font-size:12px;color:var(--text-soft)">${item.brand||''} • ${item.category} • ${item.unit}</div>
+      </div>
+    </div>
+    <div class="stats-grid" style="margin-bottom:14px">
+      <div class="stat-card"><div class="stat-label">Quantidade</div><div class="stat-value" style="font-size:24px">${item.qty} <span style="font-size:14px">${item.unit}</span></div></div>
+      <div class="stat-card"><div class="stat-label">Custo/grama</div><div class="stat-value" style="font-size:20px;color:var(--mint)">${item.pricePerGram > 0 ? 'R$ '+item.pricePerGram.toFixed(4) : '—'}</div></div>
+    </div>
+    <div class="movement-row">
+      <button class="movement-btn btn-in" onclick="stockMovement('${id}','in')">✅ Entrada</button>
+      <button class="movement-btn btn-out" onclick="stockMovement('${id}','out')">📤 Saída</button>
+    </div>
+    ${moves.length ? `<div class="section-title" style="margin-top:14px">Histórico de Movimentações</div>
+    <div class="time-log">${moves.map(m => `
+      <div class="time-log-row">
+        <span style="font-size:13px">${m.type === 'in' ? '✅ +' : '📤 -'}${m.qty} ${item.unit}</span>
+        <span style="font-size:11px;color:var(--text-soft)">${new Date(m.date).toLocaleDateString('pt-BR')}</span>
+      </div>`).join('')}</div>` : ''}
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-secondary" onclick="editStock('${id}')" style="flex:1">✏️ Editar</button>
+      <button class="btn btn-danger" onclick="deleteStock('${id}')" style="flex:1">🗑️ Excluir</button>
+    </div>`;
+  openModal('modal-stock-detail');
+}
+
+// ═══════════════════════════════════════
+// PIECES
+// ═══════════════════════════════════════
+function populatePieceMaterials() {
+  const container = document.getElementById('piece-materials-list');
+  if (!state.stock.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--text-soft);font-size:13px;padding:16px">Nenhum material em estoque. Adicione materiais primeiro!</div>';
+    return;
+  }
+  const editId = document.getElementById('piece-edit-id').value;
+  const editing = editId ? state.pieces.find(p => p.id === editId) : null;
+  container.innerHTML = state.stock.map(s => {
+    const existing = editing?.materials?.find(m => m.stockId === s.id);
+    const selected = existing ? 'selected' : '';
+    const qty = existing?.qty || '';
+    return `
+      <div class="mat-select-item ${selected}" id="mat-row-${s.id}" onclick="toggleMatRow('${s.id}')">
+        <div class="color-swatch" style="background:${s.color||'#ccc'}"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">${s.name}</div>
+          <div style="font-size:11px;color:var(--text-soft)">${s.pricePerGram > 0 ? 'R$ '+s.pricePerGram.toFixed(4)+'/g' : 'R$ '+(s.price||0).toFixed(2)}</div>
+        </div>
+        <input type="number" class="mat-select-qty" id="mat-qty-${s.id}" value="${qty}" placeholder="Qtd" min="0" step="0.01"
+          onclick="event.stopPropagation()" oninput="calcPiecePrices()" style="${selected ? '' : 'display:none'}">
+      </div>`;
+  }).join('');
+}
+
+function toggleMatRow(stockId) {
+  const row = document.getElementById('mat-row-' + stockId);
+  const qtyInput = document.getElementById('mat-qty-' + stockId);
+  row.classList.toggle('selected');
+  qtyInput.style.display = row.classList.contains('selected') ? '' : 'none';
+  calcPiecePrices();
+}
+
+function calcPiecePrices() {
+  let matCost = 0;
+  state.stock.forEach(s => {
+    const row = document.getElementById('mat-row-' + s.id);
+    if (!row || !row.classList.contains('selected')) return;
+    const qty = parseFloat(document.getElementById('mat-qty-' + s.id)?.value) || 0;
+    if (s.pricePerGram > 0) matCost += qty * s.pricePerGram;
+    else matCost += qty * (s.price || 0);
+  });
+
+  const editId = document.getElementById('piece-edit-id').value;
+  const editing = editId ? state.pieces.find(p => p.id === editId) : null;
+  const totalSecs = editing?.totalSeconds || 0;
+  const timeCost = (totalSecs / 3600) * state.hourlyRate;
+  const totalCost = matCost + timeCost;
+  const margin = parseFloat(document.getElementById('piece-margin')?.value) || 80;
+
+  document.getElementById('piece-cost-mat').textContent = `R$ ${matCost.toFixed(2)}`;
+  document.getElementById('piece-cost-time').textContent = `R$ ${timeCost.toFixed(2)}`;
+  document.getElementById('price-min').textContent = `R$ ${totalCost.toFixed(2)}`;
+  document.getElementById('price-ideal').textContent = `R$ ${(totalCost * (1 + margin/100)).toFixed(2)}`;
+  document.getElementById('price-premium').textContent = `R$ ${(totalCost * (1 + margin/100) * 1.35).toFixed(2)}`;
+}
+
+function previewPiecePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('piece-photo-data').value = ev.target.result;
+    const prev = document.getElementById('piece-photo-preview');
+    prev.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function savePiece() {
+  const name = document.getElementById('piece-name').value.trim();
+  if (!name) { toast('⚠️ Informe o nome da peça'); return; }
+  const editId = document.getElementById('piece-edit-id').value;
+
+  const materials = [];
+  let matCost = 0;
+  state.stock.forEach(s => {
+    const row = document.getElementById('mat-row-' + s.id);
+    if (!row || !row.classList.contains('selected')) return;
+    const qty = parseFloat(document.getElementById('mat-qty-' + s.id)?.value) || 0;
+    const cost = s.pricePerGram > 0 ? qty * s.pricePerGram : qty * (s.price || 0);
+    matCost += cost;
+    materials.push({ stockId: s.id, name: s.name, qty, unit: s.unit, cost });
+  });
+
+  const margin = parseFloat(document.getElementById('piece-margin').value) || 80;
+  const editing = editId ? state.pieces.find(p => p.id === editId) : null;
+  const totalSecs = editing?.totalSeconds || 0;
+  const timeCost = (totalSecs / 3600) * state.hourlyRate;
+  const totalCost = matCost + timeCost;
+
+  const piece = {
+    id: editId || uid(),
+    name,
+    icon: document.getElementById('piece-icon').value || '🎨',
+    photo: document.getElementById('piece-photo-data').value || '',
+    materials,
+    margin,
+    matCost,
+    timeCost,
+    totalCost,
+    totalSeconds: editing?.totalSeconds || 0,
+    priceMin: totalCost,
+    priceIdeal: totalCost * (1 + margin/100),
+    pricePremium: totalCost * (1 + margin/100) * 1.35,
+    createdAt: editing?.createdAt || new Date().toISOString(),
+  };
+
+  if (editId) {
+    const idx = state.pieces.findIndex(p => p.id === editId);
+    if (idx !== -1) state.pieces[idx] = piece;
+    toast('✅ Peça atualizada!');
+  } else {
+    state.pieces.push(piece);
+    toast('✅ Peça cadastrada!');
+  }
+  saveState();
+  clearPieceForm();
+  closeModal('modal-add-piece');
+  renderPieces();
+}
+
+function clearPieceForm() {
+  ['piece-edit-id','piece-name','piece-icon','piece-photo-data'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('piece-margin').value = '80';
+  document.getElementById('piece-photo-preview').innerHTML = '🖼️';
+  document.getElementById('add-piece-title').textContent = '🎨 Nova Peça';
+}
+
+function renderPieces() {
+  const search = (document.getElementById('pieces-search')?.value || '').toLowerCase();
+  const items = state.pieces.filter(p => !search || p.name.toLowerCase().includes(search));
+  const grid = document.getElementById('pieces-grid');
+  if (!items.length) {
+    grid.outerHTML = '<div id="pieces-grid" class="product-grid"></div>';
+    document.getElementById('pieces-grid').innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎨</div><p>Nenhuma peça cadastrada</p></div>';
+    return;
+  }
+  document.getElementById('pieces-grid').innerHTML = items.map((p,i) => `
+    <div class="product-card" style="animation-delay:${i*0.05}s" onclick="openPieceDetail('${p.id}')">
+      <div class="product-img" style="${p.photo ? '' : 'background:var(--lilac-light)'}">
+        ${p.photo ? `<img src="${p.photo}" alt="${p.name}">` : `<span style="font-size:42px">${p.icon||'🎨'}</span>`}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">R$ ${p.priceIdeal?.toFixed(2)||'0.00'}</div>
+        <div class="product-cost">custo: R$ ${p.totalCost?.toFixed(2)||'0.00'}</div>
+      </div>
+    </div>`).join('');
+}
+
+function openPieceDetail(id) {
+  const p = state.pieces.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('piece-detail-content').innerHTML = `
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="width:90px;height:90px;border-radius:var(--radius);background:var(--lilac-light);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:48px">
+        ${p.photo ? `<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">` : p.icon||'🎨'}
+      </div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--text)">${p.name}</div>
+      <div style="font-size:12px;color:var(--text-soft);margin-top:4px">⏱ ${formatTime(p.totalSeconds||0)} de produção</div>
+    </div>
+    <div class="price-chips" style="margin-bottom:14px">
+      <div class="price-chip"><div class="price-chip-label">Mínimo</div><div class="price-chip-value">R$ ${p.priceMin?.toFixed(2)||'0'}</div></div>
+      <div class="price-chip ideal"><div class="price-chip-label">✨ Ideal</div><div class="price-chip-value">R$ ${p.priceIdeal?.toFixed(2)||'0'}</div></div>
+      <div class="price-chip premium"><div class="price-chip-label">⭐ Premium</div><div class="price-chip-value">R$ ${p.pricePremium?.toFixed(2)||'0'}</div></div>
+    </div>
+    ${p.materials?.length ? `<div class="section-title">🧵 Materiais</div>
+    <div class="material-chips">${p.materials.map(m => `<div class="material-chip">${m.name}: ${m.qty} ${m.unit}</div>`).join('')}</div>` : ''}
+    <div class="divider"></div>
+    <div class="row-2" style="gap:10px">
+      <div class="stat-card" style="padding:12px"><div class="stat-label">Custo Materiais</div><div style="font-size:16px;font-weight:800;color:var(--text)">R$ ${p.matCost?.toFixed(2)||'0'}</div></div>
+      <div class="stat-card" style="padding:12px"><div class="stat-label">Custo Tempo</div><div style="font-size:16px;font-weight:800;color:var(--text)">R$ ${p.timeCost?.toFixed(2)||'0'}</div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-secondary" onclick="editPiece('${id}')" style="flex:1">✏️ Editar</button>
+      <button class="btn btn-danger" onclick="deletePiece('${id}')" style="flex:1">🗑️ Excluir</button>
+    </div>`;
+  openModal('modal-piece-detail');
+}
+
+function editPiece(id) {
+  const p = state.pieces.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('piece-edit-id').value = id;
+  document.getElementById('piece-name').value = p.name;
+  document.getElementById('piece-icon').value = p.icon || '';
+  document.getElementById('piece-margin').value = p.margin || 80;
+  document.getElementById('piece-photo-data').value = p.photo || '';
+  if (p.photo) document.getElementById('piece-photo-preview').innerHTML = `<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`;
+  document.getElementById('add-piece-title').textContent = '✏️ Editar Peça';
+  closeModal('modal-piece-detail');
+  openModal('modal-add-piece');
+}
+
+function deletePiece(id) {
+  if (!confirm('Remover esta peça?')) return;
+  state.pieces = state.pieces.filter(p => p.id !== id);
+  saveState();
+  closeModal('modal-piece-detail');
+  renderPieces();
+  toast('🗑️ Peça removida');
+}
+
+// ═══════════════════════════════════════
+// ORDERS
+// ═══════════════════════════════════════
+function populateOrderSelects() {
+  const cs = document.getElementById('order-client');
+  const ps = document.getElementById('order-piece');
+  cs.innerHTML = '<option value="">Selecione o cliente…</option>' +
+    state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  ps.innerHTML = '<option value="">Selecione a peça…</option>' +
+    state.pieces.map(p => `<option value="${p.id}">${p.icon||'🎨'} ${p.name}</option>`).join('');
+}
+
+function fillOrderPrice() {
+  const pieceId = document.getElementById('order-piece').value;
+  const piece = state.pieces.find(p => p.id === pieceId);
+  if (piece) document.getElementById('order-price').value = piece.priceIdeal?.toFixed(2) || '';
+}
+
+function saveOrder() {
+  const clientId = document.getElementById('order-client').value;
+  const pieceId = document.getElementById('order-piece').value;
+  if (!clientId) { toast('⚠️ Selecione um cliente'); return; }
+  if (!pieceId) { toast('⚠️ Selecione uma peça'); return; }
+  const editId = document.getElementById('order-edit-id').value;
+
+  const client = state.clients.find(c => c.id === clientId);
+  const piece = state.pieces.find(p => p.id === pieceId);
+  const order = {
+    id: editId || uid(),
+    clientId, clientName: client?.name || '',
+    pieceId, pieceName: piece?.name || '', pieceIcon: piece?.icon || '🎨',
+    price: parseFloat(document.getElementById('order-price').value) || 0,
+    deadline: document.getElementById('order-deadline').value,
+    status: document.getElementById('order-status').value,
+    notes: document.getElementById('order-notes').value,
+    createdAt: editId ? (state.orders.find(o => o.id === editId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+  };
+
+  if (editId) {
+    const idx = state.orders.findIndex(o => o.id === editId);
+    if (idx !== -1) state.orders[idx] = order;
+    toast('✅ Pedido atualizado!');
+  } else {
+    state.orders.unshift(order);
+    toast('✅ Pedido criado!');
+  }
+  saveState();
+  clearOrderForm();
+  closeModal('modal-add-order');
+  renderOrders();
+  renderDashboard();
+}
+
+function clearOrderForm() {
+  ['order-edit-id','order-price','order-deadline','order-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('order-client').value = '';
+  document.getElementById('order-piece').value = '';
+  document.getElementById('order-status').value = 'Pendente';
+  document.getElementById('add-order-title').textContent = '📦 Novo Pedido';
+}
+
+function isLate(order) {
+  if (!order.deadline || order.status === 'Entregue') return false;
+  return new Date(order.deadline) < new Date();
+}
+
+function badgeClass(status) {
+  return { 'Pendente': 'badge-pending', 'Em Produção': 'badge-production', 'Pronto': 'badge-ready', 'Entregue': 'badge-delivered' }[status] || 'badge-pending';
+}
+
+function filterOrders(el, f) {
+  state.orderFilter = f;
+  document.querySelectorAll('#screen-orders .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+
+function renderOrders() {
+  let items = state.orders;
+  if (state.orderFilter !== 'all') items = items.filter(o => o.status === state.orderFilter);
+  const container = document.getElementById('orders-list');
+  if (!items.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p>Nenhum pedido aqui</p></div>';
+    return;
+  }
+  container.innerHTML = items.map((o,i) => {
+    const late = isLate(o);
+    const dl = o.deadline ? new Date(o.deadline).toLocaleDateString('pt-BR') : '—';
+    return `<div class="list-item ${late ? 'late' : ''}" style="animation-delay:${i*0.04}s" onclick="openOrderDetail('${o.id}')">
+      <div class="item-icon" style="background:${late ? '#FFE0E0' : 'var(--lilac-bg)'}">${o.pieceIcon||'🎨'}</div>
+      <div class="item-content">
+        <div class="item-title">${o.clientName}</div>
+        <div class="item-sub">${o.pieceName} · 📅 ${dl}</div>
+        <div style="margin-top:4px"><span class="badge ${badgeClass(o.status)}">${o.status}</span>${late ? '<span class="badge badge-late" style="margin-left:6px">Atrasado</span>' : ''}</div>
+      </div>
+      <div class="item-right">
+        <div class="item-value" style="color:var(--rose)">R$ ${o.price?.toFixed(2)||'0.00'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openOrderDetail(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  const late = isLate(o);
+  const statuses = ['Pendente','Em Produção','Pronto','Entregue'];
+  document.getElementById('order-detail-content').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+      <div style="font-size:40px">${o.pieceIcon||'🎨'}</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--text)">${o.clientName}</div>
+        <div style="font-size:13px;color:var(--text-soft)">${o.pieceName}</div>
+      </div>
+    </div>
+    <div class="stats-grid" style="margin-bottom:14px">
+      <div class="stat-card"><div class="stat-label">Valor</div><div class="stat-value" style="font-size:22px;color:var(--rose)">R$ ${o.price?.toFixed(2)||'0'}</div></div>
+      <div class="stat-card"><div class="stat-label">Prazo</div><div style="font-size:16px;font-weight:800;${late ? 'color:#E05555' : 'color:var(--text)'}">${o.deadline ? new Date(o.deadline).toLocaleDateString('pt-BR') : '—'}</div></div>
+    </div>
+    <div class="section-title">Alterar Status</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      ${statuses.map(s => `<button class="btn ${o.status === s ? 'btn-primary' : 'btn-secondary'}" onclick="changeOrderStatus('${id}','${s}')" style="height:40px;font-size:13px">${s}</button>`).join('')}
+    </div>
+    ${o.notes ? `<div class="card" style="margin-bottom:14px"><div class="stat-label">📝 Observações</div><div style="font-size:13px;color:var(--text);margin-top:6px">${o.notes}</div></div>` : ''}
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-secondary" onclick="editOrder('${id}')" style="flex:1">✏️ Editar</button>
+      <button class="btn btn-danger" onclick="deleteOrder('${id}')" style="flex:1">🗑️ Excluir</button>
+    </div>`;
+  openModal('modal-order-detail');
+}
+
+function changeOrderStatus(id, status) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = status;
+  saveState();
+  toast(`✅ Status: ${status}`);
+  closeModal('modal-order-detail');
+  renderOrders();
+  renderDashboard();
+}
+
+function editOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  populateOrderSelects();
+  document.getElementById('order-edit-id').value = id;
+  document.getElementById('order-client').value = o.clientId;
+  document.getElementById('order-piece').value = o.pieceId;
+  document.getElementById('order-price').value = o.price;
+  document.getElementById('order-deadline').value = o.deadline;
+  document.getElementById('order-status').value = o.status;
+  document.getElementById('order-notes').value = o.notes || '';
+  document.getElementById('add-order-title').textContent = '✏️ Editar Pedido';
+  closeModal('modal-order-detail');
+  document.getElementById('modal-add-order').classList.add('open');
+}
+
+function deleteOrder(id) {
+  if (!confirm('Remover este pedido?')) return;
+  state.orders = state.orders.filter(o => o.id !== id);
+  saveState();
+  closeModal('modal-order-detail');
+  renderOrders();
+  renderDashboard();
+  toast('🗑️ Pedido removido');
+}
+
+// ═══════════════════════════════════════
+// CLIENTS
+// ═══════════════════════════════════════
+function saveClient() {
+  const name = document.getElementById('client-name').value.trim();
+  if (!name) { toast('⚠️ Informe o nome do cliente'); return; }
+  const editId = document.getElementById('client-edit-id').value;
+  const client = {
+    id: editId || uid(),
+    name,
+    phone: document.getElementById('client-phone').value.trim(),
+    origin: document.getElementById('client-origin').value,
+    notes: document.getElementById('client-notes').value,
+    createdAt: editId ? (state.clients.find(c => c.id === editId)?.createdAt || new Date().toISOString()) : new Date().toISOString(),
+  };
+  if (editId) {
+    const idx = state.clients.findIndex(c => c.id === editId);
+    if (idx !== -1) state.clients[idx] = client;
+    toast('✅ Cliente atualizado!');
+  } else {
+    state.clients.push(client);
+    toast('✅ Cliente cadastrado!');
+  }
+  saveState();
+  clearClientForm();
+  closeModal('modal-add-client');
+  renderClients();
+}
+
+function clearClientForm() {
+  ['client-edit-id','client-name','client-phone','client-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('client-origin').value = 'Instagram';
+  document.getElementById('add-client-title').textContent = '👤 Novo Cliente';
+}
+
+function filterClients(el, f) {
+  state.clientFilter = f;
+  document.querySelectorAll('#client-filter-bar .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderClients();
+}
+
+function clientOrders(clientId) { return state.orders.filter(o => o.clientId === clientId); }
+function clientTotal(clientId) { return clientOrders(clientId).reduce((a, o) => a + (o.price || 0), 0); }
+
+function getInitials(name) {
+  return name.split(' ').slice(0,2).map(n => n[0]).join('').toUpperCase();
+}
+
+function renderClients() {
+  const search = (document.getElementById('clients-search')?.value || '').toLowerCase();
+  let items = state.clients.filter(c => {
+    const matchSearch = !search || c.name.toLowerCase().includes(search);
+    const matchOrigin = state.clientFilter === 'all' || c.origin === state.clientFilter;
+    return matchSearch && matchOrigin;
+  });
+  const container = document.getElementById('clients-list');
+  if (!items.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>Nenhum cliente encontrado</p></div>';
+    return;
+  }
+  container.innerHTML = items.map((c,i) => {
+    const ords = clientOrders(c.id);
+    const total = clientTotal(c.id);
+    return `<div class="client-card" style="animation-delay:${i*0.04}s" onclick="openClientDetail('${c.id}')">
+      <div class="client-avatar">${getInitials(c.name)}</div>
+      <div class="item-content">
+        <div class="item-title">${c.name}</div>
+        <div class="item-sub">${c.origin} · ${ords.length} pedido${ords.length !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="item-right">
+        <div class="item-value" style="color:var(--mint)">R$ ${total.toFixed(2)}</div>
+        <div class="item-unit">total gasto</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openClientDetail(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  const orders = clientOrders(id);
+  const total = clientTotal(id);
+  const phone = c.phone?.replace(/\D/g,'');
+  document.getElementById('client-detail-content').innerHTML = `
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="client-avatar" style="width:72px;height:72px;font-size:26px;margin:0 auto 12px">${getInitials(c.name)}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--text)">${c.name}</div>
+      <div style="font-size:12px;color:var(--text-soft);margin-top:4px">${c.origin}</div>
+      ${c.phone ? `<button class="whatsapp-btn" style="margin:12px auto 0" onclick="window.open('https://wa.me/55${phone}','_blank')">💬 WhatsApp</button>` : ''}
+    </div>
+    <div class="stats-grid" style="margin-bottom:14px">
+      <div class="stat-card"><div class="stat-label">Total Gasto</div><div class="stat-value" style="font-size:20px;color:var(--mint)">R$ ${total.toFixed(2)}</div></div>
+      <div class="stat-card"><div class="stat-label">Pedidos</div><div class="stat-value" style="font-size:28px">${orders.length}</div></div>
+    </div>
+    ${orders.length ? `<div class="section-title">📦 Histórico de Pedidos</div>
+    ${orders.map(o => `<div class="list-item" style="margin-bottom:8px">
+      <span style="font-size:22px">${o.pieceIcon||'🎨'}</span>
+      <div class="item-content"><div class="item-title">${o.pieceName}</div><div class="item-sub"><span class="badge ${badgeClass(o.status)}">${o.status}</span></div></div>
+      <div class="item-value" style="color:var(--rose)">R$ ${o.price?.toFixed(2)||'0'}</div>
+    </div>`).join('')}` : ''}
+    ${c.notes ? `<div class="card" style="margin:14px 0"><div class="stat-label">📝 Observações</div><div style="font-size:13px;margin-top:6px;color:var(--text)">${c.notes}</div></div>` : ''}
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-secondary" onclick="editClient('${id}')" style="flex:1">✏️ Editar</button>
+      <button class="btn btn-danger" onclick="deleteClient('${id}')" style="flex:1">🗑️ Excluir</button>
+    </div>`;
+  openModal('modal-client-detail');
+}
+
+function editClient(id) {
+  const c = state.clients.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('client-edit-id').value = id;
+  document.getElementById('client-name').value = c.name;
+  document.getElementById('client-phone').value = c.phone || '';
+  document.getElementById('client-origin').value = c.origin || 'Instagram';
+  document.getElementById('client-notes').value = c.notes || '';
+  document.getElementById('add-client-title').textContent = '✏️ Editar Cliente';
+  closeModal('modal-client-detail');
+  openModal('modal-add-client');
+}
+
+function deleteClient(id) {
+  if (!confirm('Remover este cliente?')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  saveState();
+  closeModal('modal-client-detail');
+  renderClients();
+  toast('🗑️ Cliente removido');
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard() {
+  const now = new Date();
+  const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('dash-month-label').textContent = `${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  // Earnings this month
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthOrders = state.orders.filter(o => o.status === 'Entregue' && new Date(o.createdAt) >= startOfMonth);
+  const earnings = monthOrders.reduce((a, o) => a + (o.price || 0), 0);
+  document.getElementById('dash-earnings').textContent = `R$ ${earnings.toFixed(2)}`;
+  document.getElementById('dash-earnings-sub').textContent = `${monthOrders.length} pedido${monthOrders.length !== 1 ? 's' : ''} entregue${monthOrders.length !== 1 ? 's' : ''}`;
+
+  // Active orders
+  const activeOrds = state.orders.filter(o => o.status !== 'Entregue');
+  const lateCount = activeOrds.filter(isLate).length;
+  document.getElementById('dash-orders').textContent = activeOrds.length;
+  document.getElementById('dash-orders-sub').textContent = `${lateCount} com prazo ${lateCount === 1 ? 'vencido' : 'vencidos'}`;
+
+  // Recent orders
+  const recentEl = document.getElementById('dash-recent-orders');
+  const recent = state.orders.slice(0, 3);
+  if (!recent.length) {
+    recentEl.innerHTML = '<div class="empty-state" style="padding:20px"><div class="empty-icon">📋</div><p>Nenhum pedido ainda</p></div>';
+  } else {
+    recentEl.innerHTML = recent.map(o => {
+      const late = isLate(o);
+      return `<div class="list-item ${late ? 'late' : ''}" onclick="navigate('orders')">
+        <div class="item-icon" style="background:var(--lilac-bg)">${o.pieceIcon||'🎨'}</div>
+        <div class="item-content">
+          <div class="item-title">${o.clientName}</div>
+          <div class="item-sub">${o.pieceName}</div>
+        </div>
+        <span class="badge ${badgeClass(o.status)}">${o.status}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Production log
+  const logEl = document.getElementById('dash-production-log');
+  if (!state.productionLogs.length) {
+    logEl.innerHTML = '<div class="empty-state" style="padding:20px"><div class="empty-icon">⏱️</div><p>Nenhum registro de produção</p></div>';
+  } else {
+    logEl.innerHTML = `<div class="time-log">${state.productionLogs.slice(0,5).map(l => `
+      <div class="time-log-row">
+        <div>
+          <span style="font-size:13px;font-weight:700;color:var(--text)">${l.pieceIcon||'🎨'} ${l.pieceName}</span>
+          <div style="font-size:11px;color:var(--text-soft)">${new Date(l.date).toLocaleDateString('pt-BR')}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:700;color:var(--lilac)">${formatTime(l.seconds)}</div>
+          <div style="font-size:11px;color:var(--text-soft)">R$ ${l.cost.toFixed(2)}</div>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function renderSettings() {
+  document.getElementById('hourly-rate').value = state.hourlyRate;
+  document.getElementById('cfg-stock-count').textContent = state.stock.length;
+  document.getElementById('cfg-pieces-count').textContent = state.pieces.length;
+  document.getElementById('cfg-orders-count').textContent = state.orders.length;
+  document.getElementById('cfg-clients-count').textContent = state.clients.length;
+}
+
+function saveHourlyRate() {
+  const v = parseFloat(document.getElementById('hourly-rate').value);
+  if (!v || v <= 0) { toast('⚠️ Informe um valor válido'); return; }
+  state.hourlyRate = v;
+  saveState();
+  toast(`✅ Hora definida: R$ ${v.toFixed(2)}`);
+}
+
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `atelie_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('📤 Backup exportado!');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      state = { ...state, ...imported };
+      saveState();
+      renderSettings();
+      renderDashboard();
+      toast('✅ Dados restaurados com sucesso!');
+    } catch(err) { toast('❌ Arquivo inválido'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function clearAllData() {
+  if (!confirm('⚠️ Isso apagará TODOS os dados. Tem certeza?')) return;
+  state = { hourlyRate: 25, stock: [], pieces: [], orders: [], clients: [], productionLogs: [], stockFilter: 'all', orderFilter: 'all', clientFilter: 'all' };
+  saveState();
+  renderSettings();
+  renderDashboard();
+  toast('🗑️ Dados apagados');
+}
+
+// ═══════════════════════════════════════
+// SAMPLE DATA (first run)
+// ═══════════════════════════════════════
+function seedData() {
+  if (state.stock.length) return; // Already has data
+  state.stock = [
+    { id: uid(), name: 'Fio de nylon 0.3mm', brand: 'Nylobond', category: 'linha', unit: 'g', qty: 200, color: '#C8F0E3', price: 18, weightG: 100, pricePerGram: 0.18, movements: [] },
+    { id: uid(), name: 'Miçanga perolada branca', brand: 'Jablonex', category: 'miçanga', unit: 'g', qty: 350, color: '#F0F0F0', price: 24, weightG: 100, pricePerGram: 0.24, movements: [] },
+    { id: uid(), name: 'Fio de seda rosa', brand: 'Linhasita', category: 'linha', unit: 'g', qty: 80, color: '#FFD6E3', price: 32, weightG: 50, pricePerGram: 0.64, movements: [] },
+    { id: uid(), name: 'Tecido organza lilás', brand: 'Textil', category: 'tecido', unit: 'g', qty: 150, color: '#E0D4F5', price: 45, weightG: 200, pricePerGram: 0.225, movements: [] },
+    { id: uid(), name: 'Pedra natural ametista', brand: 'Naturais', category: 'outro', unit: 'unidade', qty: 30, color: '#9B59B6', price: 60, weightG: 150, pricePerGram: 0.40, movements: [] },
+  ];
+  state.clients = [
+    { id: uid(), name: 'Ana Silva', phone: '11987654321', origin: 'Instagram', notes: 'Gosta de peças delicadas em rosa', createdAt: new Date().toISOString() },
+    { id: uid(), name: 'Carla Mendes', phone: '21976543210', origin: 'Indicação', notes: 'Cliente fiel, prefere ametistas', createdAt: new Date().toISOString() },
+  ];
+  state.pieces = [
+    { id: uid(), name: 'Colar de Miçangas Rosa', icon: '📿', photo: '', materials: [{ stockId: state.stock[0].id, name: 'Fio de nylon', qty: 5, unit: 'g', cost: 0.9 },{ stockId: state.stock[1].id, name: 'Miçanga perolada', qty: 20, unit: 'g', cost: 4.8 }], margin: 80, matCost: 5.7, timeCost: 3.13, totalCost: 8.83, totalSeconds: 4500, priceMin: 8.83, priceIdeal: 15.89, pricePremium: 21.45, createdAt: new Date().toISOString() },
+    { id: uid(), name: 'Pulseira Organza Lilás', icon: '💜', photo: '', materials: [{ stockId: state.stock[3].id, name: 'Tecido organza', qty: 8, unit: 'g', cost: 1.8 }], margin: 120, matCost: 1.8, timeCost: 2.08, totalCost: 3.88, totalSeconds: 3000, priceMin: 3.88, priceIdeal: 8.54, pricePremium: 11.52, createdAt: new Date().toISOString() },
+  ];
+  const today = new Date();
+  const dl1 = new Date(today); dl1.setDate(dl1.getDate() + 5);
+  const dl2 = new Date(today); dl2.setDate(dl2.getDate() - 2);
+  state.orders = [
+    { id: uid(), clientId: state.clients[0].id, clientName: 'Ana Silva', pieceId: state.pieces[0].id, pieceName: 'Colar de Miçangas Rosa', pieceIcon: '📿', price: 15.89, deadline: dl1.toISOString().slice(0,10), status: 'Em Produção', notes: 'Cor especial pedida: rosa bebê', createdAt: new Date().toISOString() },
+    { id: uid(), clientId: state.clients[1].id, clientName: 'Carla Mendes', pieceId: state.pieces[1].id, pieceName: 'Pulseira Organza Lilás', pieceIcon: '💜', price: 8.54, deadline: dl2.toISOString().slice(0,10), status: 'Pendente', notes: '', createdAt: new Date().toISOString() },
+  ];
+  saveState();
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+loadState();
+seedData();
+renderDashboard();
+renderStock();
+renderPieces();
+renderOrders();
+renderClients();
+renderSettings();
+</script>
+</body>
+</html>
